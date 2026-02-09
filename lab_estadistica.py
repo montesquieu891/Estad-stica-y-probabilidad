@@ -31,7 +31,17 @@ with st.sidebar:
         ]
     )
     st.divider()
-    st.info("💡 Tip: Selecciona el TP correspondiente a la semana de cursada.")
+    
+    # --- CONTROL DE PROGRESO ---
+    if 'progreso' not in st.session_state:
+        st.session_state['progreso'] = "TP 1"
+        
+    st.selectbox(
+        "🚩 Estoy estudiando:",
+        ["TP 1", "TP 2", "TP 3", "TP 4", "TP 5", "TP 6", "TP 7", "TP 8", "TP 9"],
+        key='progreso'
+    )
+    st.caption("Tu progreso se refleja en el Dashboard (Home).")
 
 # --- HOME ---
 if tp_seleccionado == "Home: Dashboard":
@@ -40,7 +50,7 @@ if tp_seleccionado == "Home: Dashboard":
     
     col1, col2, col3 = st.columns(3)
     col1.metric("TPs Totales", "9")
-    col2.metric("Estado Actual", "TP 1", "Inicio")
+    col2.metric("Estado Actual", st.session_state['progreso'], "En curso")
     col3.metric("Herramientas", "Activas")
     
     st.info("Este entorno está calibrado según los PDFs de tu cátedra (Matemática D).")
@@ -274,7 +284,11 @@ elif tp_seleccionado == "TP 9: Regresión Lineal Simple":
     if uploaded_file:
         try:
             if uploaded_file.name.endswith('.csv'):
-                df = pd.read_csv(uploaded_file)
+                # Configuración para CSV (Separador y Decimales)
+                c_sep, c_dec = st.columns(2)
+                sep = c_sep.selectbox("Separador de columnas", [",", ";"], index=0, help="Prueba cambiar esto si ves una sola columna.")
+                dec = c_dec.selectbox("Separador decimal", [".", ","], index=0)
+                df = pd.read_csv(uploaded_file, sep=sep, decimal=dec)
             else:
                 df = pd.read_excel(uploaded_file)
             
